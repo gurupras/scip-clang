@@ -57,3 +57,22 @@ void useDerivedFromSelf() {
     DerivedFromSelf<int> x;
     (void)x;
 }
+// Direct vs transitive bases (see NOTE(def: direct-base-relationship)).
+
+struct VBase {};
+struct VLeft: virtual VBase {};
+struct VRight: virtual VBase {};
+struct VDiamond: VLeft, VRight {};
+
+struct NvBase {};
+struct NvLeft: NvBase {};
+struct NvRight: NvBase {};
+struct NvDiamond: NvLeft, NvRight {};
+
+// NvBase is both a direct base and an ancestor through NvLeft.
+struct DirectAndTransitive: NvBase, NvLeft {};
+
+using AliasedBase = MonoBase;
+typedef MonoDerived TypedefedBase;
+struct DerivedFromAlias: AliasedBase {};
+struct DerivedFromTypedef: TypedefedBase {};

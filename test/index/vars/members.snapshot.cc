@@ -25,7 +25,7 @@
   
   struct S1: S0 {
 //       ^^ definition [..] S1#
-//       relation implementation [..] S0#
+//       relation implementation+reference [..] S0#
 //           ^^ reference [..] S0#
     S1(): S0() {
 //  ^^ definition [..] S1#S1(49f6e7a06ebc5aa8).

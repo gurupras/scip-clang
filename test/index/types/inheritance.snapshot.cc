@@ -6,13 +6,13 @@
   
   struct MonoDerived: MonoBase {};
 //       ^^^^^^^^^^^ definition [..] MonoDerived#
-//       relation implementation [..] MonoBase#
+//       relation implementation+reference [..] MonoBase#
 //                    ^^^^^^^^ reference [..] MonoBase#
   
   struct MonoDerivedTwice: MonoDerived {};
 //       ^^^^^^^^^^^^^^^^ definition [..] MonoDerivedTwice#
 //       relation implementation [..] MonoBase#
-//       relation implementation [..] MonoDerived#
+//       relation implementation+reference [..] MonoDerived#
 //                         ^^^^^^^^^^^ reference [..] MonoDerived#
   
   template <typename T>
@@ -24,13 +24,13 @@
 //                   ^ definition local 1
   struct TemplatedDerived: TemplatedBase<T> {};
 //       ^^^^^^^^^^^^^^^^ definition [..] TemplatedDerived#
-//       relation implementation [..] TemplatedBase#
+//       relation implementation+reference [..] TemplatedBase#
 //                         ^^^^^^^^^^^^^ reference [..] TemplatedBase#
 //                                       ^ reference local 1
   
   struct DerivedFromInstantiation: TemplatedBase<int> {};
 //       ^^^^^^^^^^^^^^^^^^^^^^^^ definition [..] DerivedFromInstantiation#
-//       relation implementation [..] TemplatedBase#
+//       relation implementation+reference [..] TemplatedBase#
 //                                 ^^^^^^^^^^^^^ reference [..] TemplatedBase#
   
   template <typename T>
@@ -47,13 +47,13 @@
 //                   ^ definition local 3
   struct SpecializedDerived: SpecializedBase<T> {};
 //       ^^^^^^^^^^^^^^^^^^ definition [..] SpecializedDerived#
-//       relation implementation [..] SpecializedBase#
+//       relation implementation+reference [..] SpecializedBase#
 //                           ^^^^^^^^^^^^^^^ reference [..] SpecializedBase#
 //                                           ^ reference local 3
   
   struct DerivedFromSpecialization: SpecializedBase<int> {};
 //       ^^^^^^^^^^^^^^^^^^^^^^^^^ definition [..] DerivedFromSpecialization#
-//       relation implementation [..] SpecializedBase#
+//       relation implementation+reference [..] SpecializedBase#
 //                                  ^^^^^^^^^^^^^^^ reference [..] SpecializedBase#
   
   template <typename T>
@@ -65,7 +65,7 @@
   
   struct CrtpDerivedMono: CrtpBase<CrtpDerivedMono> {};
 //       ^^^^^^^^^^^^^^^ definition [..] CrtpDerivedMono#
-//       relation implementation [..] CrtpBase#
+//       relation implementation+reference [..] CrtpBase#
 //                        ^^^^^^^^ reference [..] CrtpBase#
 //                                 ^^^^^^^^^^^^^^^ reference [..] CrtpDerivedMono#
   
@@ -73,7 +73,7 @@
 //                   ^ definition local 5
   struct CrtpDerivedTemplated: CrtpBase<CrtpDerivedTemplated<T>> {};
 //       ^^^^^^^^^^^^^^^^^^^^ definition [..] CrtpDerivedTemplated#
-//       relation implementation [..] CrtpBase#
+//       relation implementation+reference [..] CrtpBase#
 //                             ^^^^^^^^ reference [..] CrtpBase#
 //                                      ^^^^^^^^^^^^^^^^^^^^ reference [..] CrtpDerivedTemplated#
 //                                                           ^ reference local 5
@@ -104,7 +104,7 @@
 //                ^ definition local 10
   struct DerivedFromBasedWithOnlySpecialization: public BaseWithOnlySpecializations<false, T> {};
 //       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ definition [..] DerivedFromBasedWithOnlySpecialization#
-//       relation implementation [..] BaseWithOnlySpecializations#
+//       relation implementation+reference [..] BaseWithOnlySpecializations#
 //                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^ reference [..] BaseWithOnlySpecializations#
 //                                                                                         ^ reference local 10
   
@@ -128,3 +128,64 @@
       (void)x;
 //          ^ reference local 12
   }
+  // Direct vs transitive bases (see NOTE(def: direct-base-relationship)).
+  
+  struct VBase {};
+//       ^^^^^ definition [..] VBase#
+  struct VLeft: virtual VBase {};
+//       ^^^^^ definition [..] VLeft#
+//       relation implementation+reference [..] VBase#
+//                      ^^^^^ reference [..] VBase#
+  struct VRight: virtual VBase {};
+//       ^^^^^^ definition [..] VRight#
+//       relation implementation+reference [..] VBase#
+//                       ^^^^^ reference [..] VBase#
+  struct VDiamond: VLeft, VRight {};
+//       ^^^^^^^^ definition [..] VDiamond#
+//       relation implementation [..] VBase#
+//       relation implementation+reference [..] VLeft#
+//       relation implementation+reference [..] VRight#
+//                 ^^^^^ reference [..] VLeft#
+//                        ^^^^^^ reference [..] VRight#
+  
+  struct NvBase {};
+//       ^^^^^^ definition [..] NvBase#
+  struct NvLeft: NvBase {};
+//       ^^^^^^ definition [..] NvLeft#
+//       relation implementation+reference [..] NvBase#
+//               ^^^^^^ reference [..] NvBase#
+  struct NvRight: NvBase {};
+//       ^^^^^^^ definition [..] NvRight#
+//       relation implementation+reference [..] NvBase#
+//                ^^^^^^ reference [..] NvBase#
+  struct NvDiamond: NvLeft, NvRight {};
+//       ^^^^^^^^^ definition [..] NvDiamond#
+//       relation implementation [..] NvBase#
+//       relation implementation+reference [..] NvLeft#
+//       relation implementation+reference [..] NvRight#
+//                  ^^^^^^ reference [..] NvLeft#
+//                          ^^^^^^^ reference [..] NvRight#
+  
+  // NvBase is both a direct base and an ancestor through NvLeft.
+  struct DirectAndTransitive: NvBase, NvLeft {};
+//       ^^^^^^^^^^^^^^^^^^^ definition [..] DirectAndTransitive#
+//       relation implementation+reference [..] NvBase#
+//       relation implementation+reference [..] NvLeft#
+//                            ^^^^^^ reference [..] NvBase#
+//                                    ^^^^^^ reference [..] NvLeft#
+  
+  using AliasedBase = MonoBase;
+//      ^^^^^^^^^^^ definition [..] AliasedBase#
+//                    ^^^^^^^^ reference [..] MonoBase#
+  typedef MonoDerived TypedefedBase;
+//        ^^^^^^^^^^^ reference [..] MonoDerived#
+//                    ^^^^^^^^^^^^^ definition [..] TypedefedBase#
+  struct DerivedFromAlias: AliasedBase {};
+//       ^^^^^^^^^^^^^^^^ definition [..] DerivedFromAlias#
+//       relation implementation+reference [..] MonoBase#
+//                         ^^^^^^^^^^^ reference [..] AliasedBase#
+  struct DerivedFromTypedef: TypedefedBase {};
+//       ^^^^^^^^^^^^^^^^^^ definition [..] DerivedFromTypedef#
+//       relation implementation [..] MonoBase#
+//       relation implementation+reference [..] MonoDerived#
+//                           ^^^^^^^^^^^^^ reference [..] TypedefedBase#

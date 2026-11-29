@@ -266,7 +266,7 @@
 //      ^^^^^ definition [..] Child#
 //      documentation
 //      | No documentation available.
-//      relation implementation [..] Parent#
+//      relation implementation+reference [..] Parent#
 //             ^^^^^^ reference [..] Parent#
   
   template <class CRTPChild>
@@ -286,7 +286,7 @@
 //      ^^^^^^^^^ definition [..] CRTPChild#
 //      documentation
 //      | No documentation available.
-//      relation implementation [..] CRTPBase#
+//      relation implementation+reference [..] CRTPBase#
 //                 ^^^^^^^^ reference [..] CRTPBase#
 //                          ^^^^^^^^^ reference [..] CRTPChild#
     void doStuff() { }
@@ -303,20 +303,20 @@
 //      ^^^^^^^^ definition [..] Derived1#
 //      documentation
 //      | No documentation available.
-//      relation implementation [..] DiamondBase#
+//      relation implementation+reference [..] DiamondBase#
 //                                ^^^^^^^^^^^ reference [..] DiamondBase#
   class Derived2 : public virtual DiamondBase {};
 //      ^^^^^^^^ definition [..] Derived2#
 //      documentation
 //      | No documentation available.
-//      relation implementation [..] DiamondBase#
+//      relation implementation+reference [..] DiamondBase#
 //                                ^^^^^^^^^^^ reference [..] DiamondBase#
   class Join : public Derived1, public Derived2 {};
 //      ^^^^ definition [..] Join#
 //      documentation
 //      | No documentation available.
-//      relation implementation [..] Derived1#
-//      relation implementation [..] Derived2#
+//      relation implementation+reference [..] Derived1#
+//      relation implementation+reference [..] Derived2#
 //      relation implementation [..] DiamondBase#
 //                    ^^^^^^^^ reference [..] Derived1#
 //                                     ^^^^^^^^ reference [..] Derived2#
@@ -361,7 +361,7 @@
 //       ^^ definition [..] M1#
 //       documentation
 //       | No documentation available.
-//       relation implementation [..] M0#
+//       relation implementation+reference [..] M0#
 //           ^^ reference [..] M0#
     using B = M0;
 //        ^ definition [..] M1#B#

@@ -1,5 +1,17 @@
 # scip-clang ChangeLog
 
+## v0.4.0-fork.6 (beta)
+
+- A class's relationship to each of its DIRECT bases (the entries of
+  `CXXRecordDecl::bases()`, resolved through typedefs and template
+  specializations) now also sets `is_reference` next to `is_implementation`.
+  `scip.Relationship` has no role field, so the pair is a private marker:
+  consumers read `is_implementation && is_reference` on a class, struct or
+  union target as "direct base". The transitive closure of
+  `is_implementation` relationships is unchanged, so readers that need every
+  ancestor lose nothing. Method overrides already carried both flags and are
+  told apart by the symbol kind. See docs/changes/CHANGES-0.4.0-fork.6.md.
+
 ## v0.4.0-fork.5 (beta)
 
 - Constructors and destructors of a class template are named after the

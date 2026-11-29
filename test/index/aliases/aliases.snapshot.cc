@@ -139,7 +139,7 @@
   
     struct V: U {
 //         ^ definition [..] z/V#
-//         relation implementation [..] z/U#
+//         relation implementation+reference [..] z/U#
 //            ^ reference [..] z/U#
       int identity(int t, int) { return t; }
 //        ^^^^^^^^ definition [..] z/V#identity(9b79fb6aee4c0440).

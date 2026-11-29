@@ -806,6 +806,41 @@ void TuIndexer::saveTagDecl(const clang::TagDecl &tagDecl) {
     stack.push_back(cxxRecordDecl);
   }
 
+  // Resolves a base specifier to the record decl the walk below follows
+  // (typedef/using via the canonical type; a template specialization type via
+  // its templated decl).
+  auto resolveBase = [](const clang::CXXBaseSpecifier &cxxBaseSpecifier)
+      -> const clang::CXXRecordDecl * {
+    auto baseType = cxxBaseSpecifier.getType().getCanonicalType();
+    if (auto *baseRecordType = baseType->getAs<clang::RecordType>()) {
+      return llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
+          baseRecordType->getDecl());
+    }
+    if (auto *baseTemplateSpecType =
+            baseType->getAs<clang::TemplateSpecializationType>()) {
+      if (auto *templateDecl =
+              baseTemplateSpecType->getTemplateName().getAsTemplateDecl()) {
+        return llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
+            templateDecl->getTemplatedDecl());
+      }
+    }
+    return nullptr;
+  };
+  // NOTE(def: direct-base-relationship) The walk below emits a relationship
+  // for every ancestor (upstream behaviour: the transitive closure). The ones
+  // that are direct bases of this class (entries of startDecl->bases())
+  // also set is_reference, a private marker (a scip.Relationship has no role
+  // field); consumers read is_implementation && is_reference on a class
+  // target as "direct base". The closure itself is unchanged.
+  llvm::SmallPtrSet<const clang::CXXRecordDecl *, 4> directBases{};
+  if (startDecl && startDecl->hasDefinition()) {
+    for (const clang::CXXBaseSpecifier &cxxBaseSpecifier : startDecl->bases()) {
+      if (auto *baseDecl = resolveBase(cxxBaseSpecifier)) {
+        directBases.insert(baseDecl);
+      }
+    }
+  }
+
   size_t iterations = 0;
   while (!stack.empty()) {
     iterations++;
@@ -837,6 +872,9 @@ void TuIndexer::saveTagDecl(const clang::TagDecl &tagDecl) {
         auto symbol = optRelatedSymbol->value;
         rel.set_symbol(symbol.data(), symbol.size());
         rel.set_is_implementation(true);
+        if (directBases.contains(cxxRecordDecl)) {
+          rel.set_is_reference(true);
+        }
         *symbolInfo.add_relationships() = std::move(rel);
       }
     }
@@ -848,24 +886,7 @@ void TuIndexer::saveTagDecl(const clang::TagDecl &tagDecl) {
     }
     for (const clang::CXXBaseSpecifier &cxxBaseSpecifier :
          cxxRecordDecl->bases()) {
-      auto baseType = cxxBaseSpecifier.getType().getCanonicalType();
-      if (auto *baseRecordType = baseType->getAs<clang::RecordType>()) {
-        if (auto *baseCxxRecordDecl =
-                llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
-                    baseRecordType->getDecl())) {
-          stack.push_back(baseCxxRecordDecl);
-        }
-      } else if (auto *baseTemplateSpecType =
-                     baseType->getAs<clang::TemplateSpecializationType>()) {
-        if (auto *templateDecl =
-                baseTemplateSpecType->getTemplateName().getAsTemplateDecl()) {
-          if (auto *baseCxxRecordDecl =
-                  llvm::dyn_cast_or_null<clang::CXXRecordDecl>(
-                      templateDecl->getTemplatedDecl())) {
-            stack.push_back(baseCxxRecordDecl);
-          }
-        }
-      }
+      stack.push_back(resolveBase(cxxBaseSpecifier));
     }
   }
   // For explicit template specializations (e.g. template<> struct Foo<int>),

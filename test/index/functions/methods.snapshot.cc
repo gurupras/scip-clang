@@ -21,7 +21,7 @@
   
   struct S1_0: S0 {
 //       ^^^^ definition [..] S1_0#
-//       relation implementation [..] S0#
+//       relation implementation+reference [..] S0#
 //             ^^ reference [..] S0#
     virtual void v1() override { v2(); }
 //               ^^ definition [..] S1_0#v1(49f6e7a06ebc5aa8).
@@ -34,7 +34,7 @@
   
   struct S1_1: S0 {
 //       ^^^^ definition [..] S1_1#
-//       relation implementation [..] S0#
+//       relation implementation+reference [..] S0#
 //             ^^ reference [..] S0#
     virtual void v2() override { v1(); }
 //               ^^ definition [..] S1_1#v2(49f6e7a06ebc5aa8).
@@ -49,8 +49,8 @@
   struct S2 final: S1_0, S1_1 {
 //       ^^ definition [..] S2#
 //       relation implementation [..] S0#
-//       relation implementation [..] S1_0#
-//       relation implementation [..] S1_1#
+//       relation implementation+reference [..] S1_0#
+//       relation implementation+reference [..] S1_1#
 //                 ^^^^ reference [..] S1_0#
 //                       ^^^^ reference [..] S1_1#
     virtual void v1() override { v5(); }
@@ -129,7 +129,7 @@
   
   struct Z1: Z0 {
 //       ^^ definition [..] Z1#
-//       relation implementation [..] Z0#
+//       relation implementation+reference [..] Z0#
 //           ^^ reference [..] Z0#
     void h() {
 //       ^ definition [..] Z1#h(49f6e7a06ebc5aa8).
@@ -182,7 +182,7 @@
   
     struct Z1: Z0 {
 //         ^^ definition [..] u/Z1#
-//         relation implementation [..] u/Z0#
+//         relation implementation+reference [..] u/Z0#
 //             ^^ reference [..] u/Z0#
       using Z0::f;
 //          ^^ reference [..] u/Z0#
